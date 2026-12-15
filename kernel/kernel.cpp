@@ -1,13 +1,20 @@
 #include "../cpu/isr.h"
 #include "../cpu/timer.h"
 #include "../drivers/keyboard.h"
+#include "../drivers/screen.h"
 
 void main() {
+    asm volatile("cli");
+    
     isr_install();
+    clear_screen();
+
+    init_timer(10);
+    init_keyboard();
 
     asm volatile("sti");
-    init_timer(50);
-    /* Comment out the timer IRQ handler to read
-     * the keyboard IRQs easier */
-    init_keyboard();
+
+    while (1) {
+        asm volatile("hlt");
+    }
 }
