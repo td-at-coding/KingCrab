@@ -11,21 +11,21 @@ CFLAGS= -g \
 
 BUILD=build
 
-CPP_SOURCES = $(wildcard kernel/*.cpp drivers/*.cpp cpu/*.cpp)
-HEADERS = $(wildcard kernel/*.h drivers/*.h)
+CPP_SOURCES = $(wildcard kernel/*.cpp drivers/*.cpp cpu/*.cpp libc++/*.cpp)
+HEADERS = $(wildcard kernel/*.h drivers/*.h cpu/*.h libc++/*.h)
 
 CPP_CLEAN_FILES1 = ${CPP_SOURCES:kernel/%=%}
 CPP_CLEAN_FILES2 = ${CPP_CLEAN_FILES1:drivers/%=%}
 CPP_CLEAN_FILES3 = ${CPP_CLEAN_FILES2:cpu/%=%}
+CPP_CLEAN_FILES4 = ${CPP_CLEAN_FILES3:libc++/%=%}
 
-ALL_OBJ = ${CPP_CLEAN_FILES3:.cpp=.o} 
+ALL_OBJ = ${CPP_CLEAN_FILES4:.cpp=.o} 
 
 OBJ = $(addprefix $(BUILD)/, $(ALL_OBJ)) ${BUILD}/interrupt.o
 $(warning OBJ is $(OBJ))
 
 # First rule is the one executed when no parameters are fed to the Makefile
 all: run
-	echo ${OBJ}
 
 # Notice how dependencies are built as needed
 ${BUILD}/kernel.bin: ${BUILD}/kernel_entry.o ${OBJ}
@@ -62,6 +62,10 @@ ${BUILD}/%.o: kernel/%.cpp ${HEADERS}
 	g++ -m32 ${CFLAGS} -ffreestanding -c $< -o $@
 
 ${BUILD}/%.o: cpu/%.cpp ${HEADERS}
+	@mkdir -p ${BUILD}
+	g++ -m32 ${CFLAGS} -ffreestanding -c $< -o $@
+
+${BUILD}/%.o: libc++/%.cpp ${HEADERS}
 	@mkdir -p ${BUILD}
 	g++ -m32 ${CFLAGS} -ffreestanding -c $< -o $@
 

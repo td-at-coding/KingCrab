@@ -1,20 +1,22 @@
 #include "../cpu/isr.h"
-#include "../cpu/timer.h"
-#include "../drivers/keyboard.h"
 #include "../drivers/screen.h"
+#include "kernel.h"
+#include "../libc++/string.h"
 
 void main() {
-    asm volatile("cli");
-    
     isr_install();
-    clear_screen();
+    irq_install();
 
-    init_timer(10);
-    init_keyboard();
+    kprint("Type something, it will go through the kernel\n"
+        "Type END to halt the CPU\n> ");
+}
 
-    asm volatile("sti");
-
-    while (1) {
+void user_input(char *input) {
+    if (strcmp(input, "END") == 0) {
+        kprint("Stopping the CPU. Bye!\n");
         asm volatile("hlt");
     }
+    kprint("You said: ");
+    kprint(input);
+    kprint("\n> ");
 }

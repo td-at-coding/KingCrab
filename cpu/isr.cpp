@@ -1,8 +1,10 @@
 #include "isr.h"
 #include "idt.h"
 #include "../drivers/screen.h"
-#include "../kernel/utils.h"
-#include "../drivers/ports.h"
+#include "ports.h"
+#include "../libc++/string.h"
+#include "../drivers/keyboard.h"
+#include "timer.h"
 
 isr_t interrupt_handlers[256];
 
@@ -66,37 +68,21 @@ void isr_install() {
 
     // Install the IRQs
     set_idt_gate(32, (u32)irq0);
-    kprint("IRQ0 installed\n");
     set_idt_gate(33, (u32)irq1);
-    kprint("IRQ1 installed\n");
     set_idt_gate(34, (u32)irq2);
-    kprint("IRQ2 installed\n");
     set_idt_gate(35, (u32)irq3);
-    kprint("IRQ3 installed\n");
     set_idt_gate(36, (u32)irq4);
-    kprint("IRQ4 installed\n");
     set_idt_gate(37, (u32)irq5);
-    kprint("IRQ5 installed\n");
     set_idt_gate(38, (u32)irq6);
-    kprint("IRQ6 installed\n");
     set_idt_gate(39, (u32)irq7);
-    kprint("IRQ7 installed\n");
     set_idt_gate(40, (u32)irq8);
-    kprint("IRQ8 installed\n");
     set_idt_gate(41, (u32)irq9);
-    kprint("IRQ9 installed\n");
     set_idt_gate(42, (u32)irq10);
-    kprint("IRQ10 installed\n");
     set_idt_gate(43, (u32)irq11);
-    kprint("IRQ11 installed\n");
     set_idt_gate(44, (u32)irq12);
-    kprint("IRQ12 installed\n");
     set_idt_gate(45, (u32)irq13);
-    kprint("IRQ13 installed\n");
     set_idt_gate(46, (u32)irq14);
-    kprint("IRQ14 installed\n");
     set_idt_gate(47, (u32)irq15);
-    kprint("IRQ15 installed\n");
 
     set_idt(); // Load with ASM
 }
@@ -165,4 +151,13 @@ void irq_handler(registers_t r) {
         isr_t handler = interrupt_handlers[r.int_no];
         handler(r);
     }
+}
+
+void irq_install() {
+    /* Enable interruptions */
+    asm volatile("sti");
+    /* IRQ0: timer */
+    init_timer(50);
+    /* IRQ1: keyboard */
+    init_keyboard();
 }
