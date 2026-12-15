@@ -154,10 +154,16 @@ void irq_handler(registers_t r) {
 }
 
 void irq_install() {
-    /* Enable interruptions */
-    asm volatile("sti");
-    /* IRQ0: timer */
+    // Register IRQ handlers and configure the timer
     init_timer(50);
-    /* IRQ1: keyboard */
     init_keyboard();
+
+    // Unmask IRQ0 and IRQ1 on the master PIC
+    port_byte_out(0x21, 0xFC);
+
+    // Keep all slave PIC interrupts masked
+    port_byte_out(0xA1, 0xFF);
+
+    // Enable CPU interrupts only after initialization
+    asm volatile("sti");
 }
