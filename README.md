@@ -1,3 +1,3 @@
 # KingCrab
 
-This project was implemented from following a tutorial on [text](https://github.com/cfenollosa/os-tutorial) 
+This project was implemented from following a tutorial on [os-tutorial](https://github.com/cfenollosa/os-tutorial) 
