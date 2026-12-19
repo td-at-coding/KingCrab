@@ -19,16 +19,17 @@ void user_input(char *input) {
     } else if (strcmp(input, "PAGE") == 0) {
         /* Lesson 22: Code to test kmalloc, the rest is unchanged */
         u32 phys_addr;
-        u32 page = kmalloc(1000, 1, &phys_addr);
+        // char* page = (char*)kmalloc(sizeof(char) * 1000);
+        char* page = new char[1000];
+        kprint("Page content: ");
+        memory_copy((const u8*)"Hello world!\n", (u8*)page, 13);
+        kprint(page);
         char page_str[16] = "";
-        hex_to_ascii(page, page_str);
-        char phys_str[16] = "";
-        hex_to_ascii(phys_addr, phys_str);
-        kprint("Page: ");
+        hex_to_ascii((int)page, page_str);
+        kprint("Page1: ");
         kprint(page_str);
-        kprint(", physical address: ");
-        kprint(phys_str);
         kprint("\n");
+        delete[] page;
     }
     kprint("You said: ");
     kprint(input);

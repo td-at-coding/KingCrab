@@ -2,9 +2,23 @@
 #define MEM_H
 
 #include "../cpu/types.h"
+#include <stddef.h>
 
-void memory_copy(u8 *source, u8 *dest, int nbytes);
+struct BlockHeader {
+    u32 size;
+    bool free;
+    BlockHeader* next;
+};
+
+
+void memory_copy(const u8 *source, u8 *dest, int nbytes);
 void memory_set(u8 *dest, u8 val, u32 len);
 /* At this stage there is no 'free' implemented. */
-u32 kmalloc(u32 size, int align, u32 *phys_addr);
+void* kmalloc(u32 size);
+void kfree(void* ptr);
+void* operator new(size_t size);
+void* operator new[](size_t size);
+void operator delete(void* ptr) noexcept;
+void operator delete[](void* ptr) noexcept;
+
 #endif
