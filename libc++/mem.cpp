@@ -100,5 +100,5 @@ void operator delete(void* ptr) noexcept {
 
 void operator delete[](void *ptr) noexcept
 {
-    delete ptr;
+    kfree(ptr);
 }

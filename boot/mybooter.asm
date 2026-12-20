@@ -11,6 +11,10 @@ KERNEL_OFFSET equ 0x1000 ; The same one we used when linking the kernel
     call print_nl
 
     call load_kernel ; read the kernel from disk
+    
+    ; Set VGA Mode 13h
+    ; mov ax, 0x0013
+    ; int 0x10
     call switch_to_pm ; disable interrupts, load GDT,  etc. Finally jumps to 'BEGIN_PM'
     jmp $ ; Never executed
 

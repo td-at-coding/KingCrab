@@ -4,7 +4,7 @@
 #include "../libc++/string.h"
 #include "../libc++/mem.h"
 
-void main() {
+extern "C" void main() {
     isr_install();
     irq_install();
 
@@ -18,8 +18,6 @@ void user_input(char *input) {
         asm volatile("hlt");
     } else if (strcmp(input, "PAGE") == 0) {
         /* Lesson 22: Code to test kmalloc, the rest is unchanged */
-        u32 phys_addr;
-        // char* page = (char*)kmalloc(sizeof(char) * 1000);
         char* page = new char[1000];
         kprint("Page content: ");
         memory_copy((const u8*)"Hello world!\n", (u8*)page, 13);
