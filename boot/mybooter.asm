@@ -12,6 +12,8 @@ KERNEL_OFFSET equ 0x1000 ; The same one we used when linking the kernel
 
     call load_kernel ; read the kernel from disk
     
+    ; Configure graphics while BIOS interrupts are available.
+    call set_video_mode
     ; Set VGA Mode 13h
     ; mov ax, 0x0013
     ; int 0x10
@@ -24,6 +26,38 @@ KERNEL_OFFSET equ 0x1000 ; The same one we used when linking the kernel
 %include "boot/gdt.asm"
 %include "boot/32bit_print.asm"
 %include "boot/switch_pm.asm"
+
+[bits 16]
+set_video_mode:
+    ; Query VBE mode information.
+    mov ax, 0x4F01
+    mov cx, 0x118
+    mov di, 0x5000
+    int 0x10
+
+    cmp ax, 0x004F
+    jne video_error
+
+    ; Check that the mode supports a linear framebuffer.
+    mov ax, [0x5000]
+    test ax, 0x0080
+    jz video_error
+
+    ; Request the graphics mode with linear framebuffer enabled.
+    mov ax, 0x4F02
+    mov bx, 0x4118
+    int 0x10
+
+    cmp ax, 0x004F
+    jne video_error
+
+    ret
+
+video_error:
+    ; Halt if the BIOS doesn't support the requested mode.
+    cli
+    hlt
+    jmp $
 
 [bits 16]
 load_kernel:

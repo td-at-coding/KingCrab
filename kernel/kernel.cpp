@@ -3,15 +3,43 @@
 #include "kernel.h"
 #include "../libc++/string.h"
 #include "../libc++/mem.h"
-#include "../drivers/mouse.h"
-#include "../drivers/graphics.h"
+// #include "../drivers/mouse.h"
+// #include "../drivers/graphics.h"
+#include "../drivers/Framebuffer.h"
+
+Framebuffer framebuffer;
 
 extern "C" void main() {
     isr_install();
     irq_install();
 
-    kprint("Type something, it will go through the kernel\n"
-        "Type END to halt the CPU\n> ");
+
+    framebuffer.initialize();
+
+    framebuffer.clear(0, 0, 0);
+
+    for (int y = 50; y < 100; y++)
+    {
+        for (int x = 50; x < 100; x++)
+        {
+            framebuffer.put_pixel(x, y, 255, 0, 0);
+        }
+    }
+    // Red pixel
+    framebuffer.put_pixel(100, 100, 255, 0, 0);
+
+    // Green pixel
+    framebuffer.put_pixel(101, 100, 0, 255, 0);
+
+    // Blue pixel
+    framebuffer.put_pixel(102, 100, 0, 0, 255);
+
+    while (true) {
+        asm volatile("hlt");
+    }
+
+    // kprint("Type something, it will go through the kernel\n"
+    //     "Type END to halt the CPU\n> ");
 }
 
 void user_input(char *input) {
