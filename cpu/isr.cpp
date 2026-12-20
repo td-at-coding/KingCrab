@@ -4,6 +4,7 @@
 #include "ports.h"
 #include "../libc++/string.h"
 #include "../drivers/keyboard.h"
+#include "../drivers/mouse.h"
 #include "timer.h"
 
 isr_t interrupt_handlers[256];
@@ -157,12 +158,13 @@ void irq_install() {
     // Register IRQ handlers and configure the timer
     init_timer(50);
     init_keyboard();
+    init_mouse();
 
-    // Unmask IRQ0 and IRQ1 on the master PIC
-    port_byte_out(0x21, 0xFC);
+    // Unmask IRQ0, IRQ1 and IRQ2 (cascade)
+    port_byte_out(0x21, 0xF8);
 
-    // Keep all slave PIC interrupts masked
-    port_byte_out(0xA1, 0xFF);
+    // Unmask IRQ12 on the slave PIC
+    port_byte_out(0xA1, 0xEF);
 
     // Enable CPU interrupts only after initialization
     asm volatile("sti");

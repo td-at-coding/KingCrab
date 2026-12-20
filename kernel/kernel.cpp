@@ -3,6 +3,8 @@
 #include "kernel.h"
 #include "../libc++/string.h"
 #include "../libc++/mem.h"
+#include "../drivers/mouse.h"
+#include "../drivers/graphics.h"
 
 extern "C" void main() {
     isr_install();
