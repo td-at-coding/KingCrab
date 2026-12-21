@@ -7,32 +7,55 @@
 // #include "../drivers/graphics.h"
 #include "../drivers/Framebuffer.h"
 
+struct MultibootInfo {
+    uint32_t flags;
+    // Other fields...
+    uint32_t framebuffer_addr_low;
+    uint32_t framebuffer_addr_high;
+    uint32_t framebuffer_pitch;
+    uint32_t framebuffer_width;
+    uint32_t framebuffer_height;
+    uint8_t framebuffer_bpp;
+    uint8_t framebuffer_type;
+};
+
 Framebuffer framebuffer;
 
-extern "C" void main() {
+extern "C" void main(uint32_t magic, MultibootInfo* info) {
     isr_install();
     irq_install();
+        if (magic != 0x2BADB002)
+        return;
 
-
-    framebuffer.initialize();
-
-    framebuffer.clear(0, 0, 0);
-
-    for (int y = 50; y < 100; y++)
+    if (info->flags & (1 << 12))
     {
-        for (int x = 50; x < 100; x++)
+        uint64_t framebuffer_addr =
+            ((uint64_t)info->framebuffer_addr_high << 32) |
+            info->framebuffer_addr_low;
+
+        // Initialize your framebuffer here.
+
+        framebuffer.initialize(framebuffer_addr);
+
+        framebuffer.clear(0, 0, 0);
+
+        for (int y = 50; y < 100; y++)
         {
-            framebuffer.put_pixel(x, y, 255, 0, 0);
+            for (int x = 50; x < 100; x++)
+            {
+                framebuffer.put_pixel(x, y, 255, 0, 0);
+            }
         }
+        // Red pixel
+        framebuffer.put_pixel(100, 100, 255, 0, 0);
+
+        // Green pixel
+        framebuffer.put_pixel(101, 100, 0, 255, 0);
+
+        // Blue pixel
+        framebuffer.put_pixel(102, 100, 0, 0, 255);
+
     }
-    // Red pixel
-    framebuffer.put_pixel(100, 100, 255, 0, 0);
-
-    // Green pixel
-    framebuffer.put_pixel(101, 100, 0, 255, 0);
-
-    // Blue pixel
-    framebuffer.put_pixel(102, 100, 0, 0, 255);
 
     while (true) {
         asm volatile("hlt");

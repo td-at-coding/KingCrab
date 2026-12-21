@@ -1,1 +1,3 @@
 build
+iso/boot/*
+*.iso

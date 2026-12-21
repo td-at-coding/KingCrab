@@ -11,17 +11,17 @@ public:
     uint16_t pitch;
     uint8_t bpp;
 
-    void initialize() {
+    void initialize(uint64_t address) {
         volatile uint8_t* info =
-            (volatile uint8_t*)0x5000;
+            (volatile uint8_t*)address;
 
         pitch  = *(volatile uint16_t*)(info + 16);
         width  = *(volatile uint16_t*)(info + 18);
         height = *(volatile uint16_t*)(info + 20);
         bpp    = *(volatile uint8_t*)(info + 25);
 
-        uint32_t address =
-            *(volatile uint32_t*)(info + 40);
+        // uint32_t address =
+        //     *(volatile uint32_t*)(info + 40);
 
         buffer = (uint8_t*)address;
     }

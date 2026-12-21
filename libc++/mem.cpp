@@ -1,15 +1,22 @@
 #include "mem.h"
 
+
+struct BlockHeader {
+    u32 size;
+    bool free;
+    BlockHeader* next;
+};
+
 static BlockHeader* heapStart = nullptr;
 
-void memory_copy(const u8 *source, u8 *dest, int nbytes) {
+void memory_copy(const void *source, const void *dest, int nbytes) {
     int i;
     for (i = 0; i < nbytes; i++) {
-        *(dest + i) = *(source + i);
+        *((u8*)dest + i) = *((u8*)source + i);
     }
 }
 
-void memory_set(u8 *dest, u8 val, u32 len) {
+void memory_set(void *dest, u8 val, u32 len) {
     u8 *temp = (u8 *)dest;
     for ( ; len != 0; len--) *temp++ = val;
 }
@@ -85,20 +92,3 @@ void kfree(void* ptr)
     block->free = true;
 }
 
-void* operator new(size_t size) {
-    return kmalloc(size);
-}
-void* operator new[](size_t size)
-{
-    return kmalloc(size);
-}
-
-
-void operator delete(void* ptr) noexcept {
-    kfree(ptr);
-}
-
-void operator delete[](void *ptr) noexcept
-{
-    kfree(ptr);
-}
