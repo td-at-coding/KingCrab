@@ -1,39 +1,43 @@
-#ifndef FRAMEBUFFER_H
-#define FRAMEBUFFER_H
-
+#pragma once
 #include <stdint.h>
 
 class Framebuffer {
 public:
-    uint8_t* buffer;
-    uint16_t width;
-    uint16_t height;
-    uint16_t pitch;
+    volatile uint8_t* buffer;
+
+    uint32_t width;
+    uint32_t height;
+    uint32_t pitch;
     uint8_t bpp;
 
-    void initialize(uint64_t address) {
-        volatile uint8_t* info =
-            (volatile uint8_t*)address;
+    void initialize(
+        uint64_t address,
+        uint32_t fb_pitch,
+        uint32_t fb_width,
+        uint32_t fb_height,
+        uint8_t fb_bpp
+    ) {
+        buffer = (volatile uint8_t*)address;
 
-        pitch  = *(volatile uint16_t*)(info + 16);
-        width  = *(volatile uint16_t*)(info + 18);
-        height = *(volatile uint16_t*)(info + 20);
-        bpp    = *(volatile uint8_t*)(info + 25);
-
-        // uint32_t address =
-        //     *(volatile uint32_t*)(info + 40);
-
-        buffer = (uint8_t*)address;
+        pitch = fb_pitch;
+        width = fb_width;
+        height = fb_height;
+        bpp = fb_bpp;
     }
 
-    void put_pixel(uint32_t x, uint32_t y,
-                   uint8_t r, uint8_t g, uint8_t b) {
+    void put_pixel(
+        uint32_t x, uint32_t y,
+        uint8_t r, uint8_t g, uint8_t b
+    ) {
         if (x >= width || y >= height)
             return;
 
-        uint32_t offset = y * pitch + x * (bpp / 8);
+        if (bpp != 24 && bpp != 32)
+            return;
 
-        // Typical VBE BGR byte ordering.
+        uint32_t offset =
+            y * pitch + x * (bpp / 8);
+
         buffer[offset]     = b;
         buffer[offset + 1] = g;
         buffer[offset + 2] = r;
@@ -50,5 +54,3 @@ public:
         }
     }
 };
-
-#endif

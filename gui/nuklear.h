@@ -8580,7 +8580,7 @@ nk_str_delete_chars(struct nk_str *s, int pos, int len)
         /* memmove */
         char *dst = nk_ptr_add(char, s->buffer.memory.ptr, pos);
         char *src = nk_ptr_add(char, s->buffer.memory.ptr, pos + len);
-        NK_MEMCPY((const u8*)dst, (u8*)src, s->buffer.allocated - (nk_size)(pos + len));
+        NK_MEMCPY(dst, src, s->buffer.allocated - (nk_size)(pos + len));
         NK_ASSERT(((int)s->buffer.allocated - (int)len) >= 0);
         s->buffer.allocated -= (nk_size)len;
     } else nk_str_remove_chars(s, len);
@@ -23769,7 +23769,7 @@ nk_do_property(nk_flags *ws,
     }
     if (old != NK_PROPERTY_EDIT && (*state == NK_PROPERTY_EDIT)) {
         /* property has been activated so setup buffer */
-        NK_MEMCPY((const u8*)buffer, (u8*)dst, (nk_size)*length);
+        NK_MEMCPY(buffer, dst, (nk_size)*length);
         *cursor = nk_utf_len(buffer, *length);
         *len = *length;
         length = len;
@@ -23932,7 +23932,7 @@ nk_property(struct nk_context *ctx, const char *name, struct nk_property_variant
     if (in && *state != NK_PROPERTY_DEFAULT && !win->property.active) {
         /* current property is now hot */
         win->property.active = 1;
-        NK_MEMCPY((const u8*)win->property.buffer, (u8*)buffer, (nk_size)*len);
+        NK_MEMCPY(win->property.buffer, buffer, (nk_size)*len);
         win->property.length = *len;
         win->property.cursor = *cursor;
         win->property.state = *state;
@@ -24306,7 +24306,7 @@ nk_chart_end(struct nk_context *ctx)
 
     win = ctx->current;
     chart = &win->layout->chart;
-    NK_MEMSET((u8*)chart, 0, sizeof(*chart));
+    NK_MEMSET(chart, 0, sizeof(*chart));
     return;
 }
 NK_API void
